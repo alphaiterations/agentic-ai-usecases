@@ -1,0 +1,65 @@
+{
+  "contract_id": "LIMEENERGYCO_09_09_1999-EX-10-DISTRIBUTOR AGREEMENT",
+  "source": "CUAD v1 (The Atticus Project), CUAD_v1.json expert-annotated spans",
+  "license": "CC BY 4.0",
+  "disclaimer": "Coverage measures whether five selected CUAD clause categories are present. It is not a legal-risk rating and says nothing about whether a clause is favourable or enforceable.",
+  "clauses": {
+    "governing_law": {
+      "category": "Governing Law",
+      "cuad_category": "Governing Law",
+      "present": true,
+      "spans": [
+        {
+          "text": "This Agreement is to be construed according to the laws          of the State of Illinois.",
+          "start": 52061,
+          "end": 52151
+        }
+      ]
+    },
+    "cap_on_liability": {
+      "category": "Cap on Liability",
+      "cuad_category": "Cap On Liability",
+      "present": false,
+      "spans": []
+    },
+    "insurance": {
+      "category": "Insurance",
+      "cuad_category": "Insurance",
+      "present": true,
+      "spans": [
+        {
+          "text": "Company will carry a reasonable                   amount of product  liability  insurance  through a  reasonably                   acceptable  products liability insurance company and will name                   the  Distributor  as an additional  insured under that policy.                   Company  will make  reasonable  efforts  to  procure a policy,                   which is non-cancelable, except upon thirty (30) days, advance                   notice to the Distributor.",
+          "start": 41736,
+          "end": 42217
+        }
+      ]
+    },
+    "anti_assignment": {
+      "category": "Anti-Assignment",
+      "cuad_category": "Anti-Assignment",
+      "present": true,
+      "spans": [
+        {
+          "text": "In  the  event  either  party  (a)  becomes                   adjudicated insolvent,  (b) discontinues its business, (c) has                   voluntary of  involuntary  bankruptcy  proceedings  instituted                   against  it, or (d) makes an  assignment  for the  benefit  of                   creditors, the other party shall be entitled to terminate this                   Agreement effective immediately upon written notice.",
+          "start": 32572,
+          "end": 33010
+        },
+        {
+          "text": "No  assignment  of this  Agreement  or any  right                   accruing  hereunder  shall be made by the Distributor in whole                   or in part,  without the prior written consent of the Company,                   which  consent  shall  not  be  unreasonably  withheld.",
+          "start": 45980,
+          "end": 46265
+        }
+      ]
+    },
+    "termination_for_convenience": {
+      "category": "Termination for Convenience",
+      "cuad_category": "Termination For Convenience",
+      "present": false,
+      "spans": []
+    }
+  },
+  "coverage_count": 3,
+  "coverage_level": 2,
+  "coverage_label": "Moderate",
+  "csv_cross_check": "ok"
+}

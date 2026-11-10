@@ -1,0 +1,237 @@
+{
+  "recorded_at": "2026-11-10 18:31",
+  "contract_id": "LIMEENERGYCO_09_09_1999-EX-10-DISTRIBUTOR AGREEMENT",
+  "models": {
+    "decisions": "gpt-6-luna",
+    "responses": "gpt-5.4-mini"
+  },
+  "evidence_sha256": "72839f1b15d2df33bce1cb3ddf518c5c70d69b7fa7ef60024294184eab7b5400",
+  "choice_answers": [
+    {
+      "choice": "PRESENT",
+      "confidence": 1.0,
+      "name": "governing_law",
+      "probabilities": [
+        {
+          "probability": 1.0,
+          "value": "PRESENT"
+        },
+        {
+          "probability": 0.0,
+          "value": "ABSENT"
+        }
+      ],
+      "type": "choice"
+    },
+    {
+      "choice": "ABSENT",
+      "confidence": 0.9,
+      "name": "cap_on_liability",
+      "probabilities": [
+        {
+          "probability": 0.05,
+          "value": "PRESENT"
+        },
+        {
+          "probability": 0.95,
+          "value": "ABSENT"
+        }
+      ],
+      "type": "choice"
+    },
+    {
+      "choice": "PRESENT",
+      "confidence": 1.0,
+      "name": "insurance",
+      "probabilities": [
+        {
+          "probability": 1.0,
+          "value": "PRESENT"
+        },
+        {
+          "probability": 0.0,
+          "value": "ABSENT"
+        }
+      ],
+      "type": "choice"
+    },
+    {
+      "choice": "PRESENT",
+      "confidence": 1.0,
+      "name": "anti_assignment",
+      "probabilities": [
+        {
+          "probability": 1.0,
+          "value": "PRESENT"
+        },
+        {
+          "probability": 0.0,
+          "value": "ABSENT"
+        }
+      ],
+      "type": "choice"
+    },
+    {
+      "choice": "ABSENT",
+      "confidence": 1.0,
+      "name": "termination_for_convenience",
+      "probabilities": [
+        {
+          "probability": 0.0,
+          "value": "PRESENT"
+        },
+        {
+          "probability": 1.0,
+          "value": "ABSENT"
+        }
+      ],
+      "type": "choice"
+    }
+  ],
+  "score_answer": {
+    "confidence": 0.74,
+    "name": "clause_coverage",
+    "probabilities": [
+      {
+        "label": "Very Low",
+        "probability": 0.0,
+        "value": 0
+      },
+      {
+        "label": "Low",
+        "probability": 0.05,
+        "value": 1
+      },
+      {
+        "label": "Moderate",
+        "probability": 0.69,
+        "value": 2
+      },
+      {
+        "label": "High",
+        "probability": 0.26,
+        "value": 3
+      },
+      {
+        "label": "Very High",
+        "probability": 0.0,
+        "value": 4
+      }
+    ],
+    "score": 2.21,
+    "type": "score"
+  },
+  "parsed_report": {
+    "findings": [
+      {
+        "category_key": "governing_law",
+        "status": "PRESENT",
+        "cited_chunk_ids": [
+          "chunk_059"
+        ],
+        "evidence_quote": "This Agreement is to be construed according to the laws of the State of Illinois.",
+        "explanation": "A governing law clause is present and specifies Illinois."
+      },
+      {
+        "category_key": "cap_on_liability",
+        "status": "ABSENT",
+        "cited_chunk_ids": [
+          "chunk_016"
+        ],
+        "evidence_quote": "",
+        "explanation": "The evidence does not show a general cap on liability or a claim time bar / maximum recovery cap for breach. Chunk_016 contains some limits on consequential or liquidated damages for late delivery, but that is not a general liability cap for the contract as a whole."
+      },
+      {
+        "category_key": "insurance",
+        "status": "PRESENT",
+        "cited_chunk_ids": [
+          "chunk_046"
+        ],
+        "evidence_quote": "Company will carry a reasonable amount of product liability insurance ... and will name the Distributor as an additional insured under that policy.",
+        "explanation": "The agreement requires Company to maintain product liability insurance for Distributor's benefit and name Distributor as additional insured."
+      },
+      {
+        "category_key": "anti_assignment",
+        "status": "PRESENT",
+        "cited_chunk_ids": [
+          "chunk_051"
+        ],
+        "evidence_quote": "No assignment of this Agreement ... shall be made by the Distributor in whole or in part, without the prior written consent of the Company",
+        "explanation": "The agreement restricts assignment by requiring prior written consent before Distributor may assign."
+      },
+      {
+        "category_key": "termination_for_convenience",
+        "status": "ABSENT",
+        "cited_chunk_ids": [
+          "chunk_036",
+          "chunk_039"
+        ],
+        "evidence_quote": "",
+        "explanation": "The cited termination provisions describe termination for cause and related post-termination repurchase rights, but do not state that either party may terminate without cause merely on notice and after a waiting period."
+      }
+    ],
+    "coverage": {
+      "present_count": 3,
+      "level": 2,
+      "level_label": "Moderate"
+    },
+    "assessment": "Coverage level 2 (Moderate): 3 of the 5 selected clause categories are covered by substantive clauses.",
+    "recommended_follow_up": [
+      "Confirm whether any separate amendment, exhibit, or incorporated policy adds a broader liability cap or claim deadline.",
+      "Check whether additional assignment consent/notice language appears elsewhere for Company assignments or affiliate transfers.",
+      "Verify whether any general termination-for-convenience right exists outside the cited termination-for-cause section."
+    ]
+  },
+  "usage": {
+    "choice": {
+      "input_tokens": 6460,
+      "input_tokens_details": {
+        "cache_write_tokens": 5610,
+        "cached_tokens": 0,
+        "cache_write_tokens_details": {
+          "ttl_30m_tokens": 5610,
+          "ttl_12h_tokens": 0
+        }
+      },
+      "output_tokens": 0,
+      "output_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "total_tokens": 6460
+    },
+    "score": {
+      "input_tokens": 5871,
+      "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cached_tokens": 5610,
+        "cache_write_tokens_details": {
+          "ttl_30m_tokens": 0,
+          "ttl_12h_tokens": 0
+        }
+      },
+      "output_tokens": 0,
+      "output_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "total_tokens": 5871
+    },
+    "responses": {
+      "input_tokens": 6553,
+      "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cached_tokens": 0,
+        "cache_write_tokens_details": null
+      },
+      "output_tokens": 479,
+      "output_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "total_tokens": 7032
+    }
+  },
+  "latency": {
+    "choice": 2.3265977920018486,
+    "score": 0.3730523750054999,
+    "responses": 6.233610084003885
+  }
+}

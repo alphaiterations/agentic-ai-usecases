@@ -1,0 +1,6 @@
+.venv/
+.env
+data/raw/
+data/processed/
+medium/rag-with-decision-models/tests
+medium/rag-with-decision-models/notebooks
