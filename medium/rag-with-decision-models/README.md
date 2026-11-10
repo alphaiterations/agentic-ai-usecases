@@ -22,7 +22,9 @@ The worked example is the **LIMEENERGYCO Distributor Agreement** (`LIMEENERGYCO_
                                         │ Score : 1 question, 5 ordered levels      │
                                         └───────────────────┬───────────────────────┘
                                                             ▼
-                                       Responses API ─► ContractReviewReport (cited)
+                               Responses API (gpt-5.4-mini) ─► ContractReviewReport (cited)
+                                                            ▼
+                         Finalise (code pins the decisions, drops citations not in the evidence)
                                                             ▼
                                      Evaluation vs CUAD spans (RAG, Choice, Score, Report)
 ```
@@ -42,10 +44,12 @@ The Score call never sees the Choice answers, so the two can disagree, and that 
 | Key | CUAD category | What is checked |
 |---|---|---|
 | `governing_law` | Governing Law | Which jurisdiction's law governs the agreement |
-| `cap_on_liability` | Cap On Liability | Whether liability is capped, damages excluded, or claims time-limited |
+| `cap_on_liability` | Cap On Liability | Whether liability is capped at a maximum amount, or claims must be brought within a time limit |
 | `insurance` | Insurance | Whether one party must maintain insurance for the other |
 | `anti_assignment` | Anti-Assignment | Whether assignment needs consent or notice |
 | `termination_for_convenience` | Termination For Convenience | Whether a party can terminate without cause |
+
+The definitions in `config/settings.py` follow CUAD's own category descriptions. Keep them that way: an earlier definition of Cap on Liability that also counted "an exclusion of certain damages" made the Choice model label a damages exclusion as a liability cap, disagreeing with the CUAD annotators.
 
 ### Ground truth (derived from CUAD, not hand-labelled)
 
@@ -60,16 +64,22 @@ For LIMEENERGYCO: Governing Law, Insurance and Anti-Assignment are present, whil
 ## Project layout
 
 ```
-config/settings.py            categories, rubric, models, thresholds
-scripts/prepare_data.py       CUAD_v1.zip → data/raw/*.txt|pdf, data/ground_truth/*.json
-ingestion/                    loader, section-aware chunker, hybrid FAISS + BM25 index
-agents/                       retrieval, choice_decision, score_decision, response_agent, pipeline
-services/openai_client.py     Decisions API wrapper with retries and refusal handling
-evaluation/                   rag / choice / score / report evaluators, run_experiments
-backend/main.py               FastAPI: /review, /ask, /evaluation
-frontend/app.py               Streamlit: Review | Decisions | Evaluation
-tests/                        pytest (offline, uses fake API clients)
+config/settings.py              categories, rubric, models, review threshold, API prices
+scripts/prepare_data.py         CUAD_v1.zip → data/raw/*.txt|pdf, data/ground_truth/*.json
+scripts/build_workflow_trace.py generates workflow.html (end-to-end trace of one review)
+ingestion/                      loader, section-aware chunker, hybrid FAISS + BM25 index
+agents/                         retrieval, choice_decision, score_decision, response_agent, pipeline
+services/openai_client.py       Decisions API wrapper with retries (fails fast when quota is exhausted)
+evaluation/                     rag / choice / score / report evaluators, run_experiments
+backend/main.py                 FastAPI: /health, /review, /ask, /evaluation
+frontend/app.py                 Streamlit: Review | Decisions | Evaluation
+tests/                          pytest (offline, uses fake API clients)
+data/ground_truth/              CUAD-derived labels (committed); data/raw and data/processed are gitignored
+results/                        live experiment results and the recorded workflow trace
+workflow.html                   browser view of one review, stage by stage
 ```
+
+Refusals from the Decisions API are handled where the answers are parsed (`agents/choice_decision.py`, `agents/score_decision.py`): a refused question becomes **NEEDS REVIEW**.
 
 ## Setup
 
@@ -84,7 +94,16 @@ curl -L -o /tmp/CUAD_v1.zip "https://zenodo.org/records/4595826/files/CUAD_v1.zi
 python scripts/prepare_data.py --archive /tmp/CUAD_v1.zip
 ```
 
-The Decisions API is in public beta and only supports `gpt-6-luna`. It needs `openai>=3.26.0`. `RESPONSES_MODEL` selects the model that writes the report.
+The Decisions API is in public beta and only supports `gpt-6-luna`. It needs `openai>=3.26.0`.
+
+Settings you may want to change (environment variables or `config/settings.py`):
+
+| Setting | Default | Purpose |
+|---|---|---|
+| `RESPONSES_MODEL` | `gpt-5.4-mini` | Model that writes the report |
+| `DECISIONS_MODEL` | `gpt-6-luna` | Model for the Choice and Score decisions |
+| `REVIEW_THRESHOLD` | `0.7` | Choice answers below this confidence are flagged **NEEDS REVIEW** |
+| `PRICES_PER_MILLION_TOKENS` (`settings.py` only) | $0.10 in (Decisions); $0.75 in / $4.50 out (Responses) | Used for the cost figures; third-party list prices from Oct 2026, so check OpenAI's pricing page |
 
 ## Run
 
@@ -95,31 +114,27 @@ uvicorn backend.main:app --reload                 # optional API
 API_URL=http://localhost:8000 streamlit run frontend/app.py
 ```
 
-## Prompt lab and workflow view
-
-The prompt lab notebook lets you edit Choice, Score, and Responses API instructions. It is dry-run by default and prints the request bodies before making any live call:
-
-```bash
-jupyter notebook notebooks/decision_response_prompt_lab.ipynb
-```
-
-Set `RUN_LIVE = True` in the notebook only when `OPENAI_API_KEY` is configured. The notebook reuses the prepared local index and does not expose the API key.
-
-For a browser-only end-to-end trace, open [workflow.html](./workflow.html). It follows one review through eight stages (load, chunk, retrieve, Choice, Score, Responses, finalise, evaluate). Each stage shows its input, what the code does, its output, and what it hands to the next stage. A call ledger shows how many API calls each architecture makes: 1, 2 or 3 per review. It also shows that the Choice stage is a single request carrying five questions. The file makes no network requests.
-
-The page is generated from the project code by `scripts/build_workflow_trace.py`. Chunks, retrieval ranks, the evidence block and every request payload are real. By default, the three raw API responses are illustrative and labelled as such. Every later step runs the real parsing, finalising and evaluation code on them. Pass `--live` to record real responses instead:
-
-```bash
-python scripts/build_workflow_trace.py            # illustrative API responses
-python scripts/build_workflow_trace.py --live     # real API calls; saves results/workflow_trace.json
-python scripts/build_workflow_trace.py --replay   # rebuild from the saved trace, no API calls
-```
+With the API running:
 
 ```bash
 curl -s localhost:8000/review -H 'content-type: application/json' -d '{"experiment": 3}' | jq .report.coverage
 curl -s localhost:8000/ask -H 'content-type: application/json' \
   -d '{"question": "Does this agreement contain a limitation of liability clause?"}' | jq .answer
 ```
+
+## Workflow view
+
+For a browser-only end-to-end trace, open [workflow.html](./workflow.html). It follows one review through eight stages (load, chunk, retrieve, Choice, Score, Responses, finalise, evaluate). Each stage shows its input, what the code does, its output, and what it hands to the next stage. A call ledger shows how many API calls each architecture makes: 1, 2 or 3 per review. It also shows that the Choice stage is a single request carrying five questions. The file makes no network requests.
+
+The committed page was generated from a live run of architecture 3 and shows real API requests and responses, with measured tokens and latency. The raw responses are saved in `results/workflow_trace.json`. The page is built from the project code by `scripts/build_workflow_trace.py`:
+
+```bash
+python scripts/build_workflow_trace.py --live     # real API calls; saves results/workflow_trace.json
+python scripts/build_workflow_trace.py --replay   # rebuild from the saved trace, no API calls
+python scripts/build_workflow_trace.py            # no API key needed: illustrative responses, clearly labelled
+```
+
+`--replay` refuses to run if the retrieved evidence has changed since the trace was recorded (for example, after changing a category definition or the chunker); record a new trace with `--live` instead.
 
 ## Experiments
 
@@ -130,8 +145,12 @@ curl -s localhost:8000/ask -H 'content-type: application/json' \
 | 3 | RAG + Choice + Score + Responses | Choice model | Score model (most likely level) |
 
 ```bash
-python -m evaluation.run_experiments --runs 5     # writes results/experiments.{json,md}
+python -m evaluation.run_experiments --runs 5                # all three architectures, live; writes results/experiments.{json,md}
+python -m evaluation.run_experiments --runs 5 --no-judge     # skip the groundedness judge (one extra Decisions call per review)
+python -m evaluation.run_experiments --judge-saved           # add groundedness to an already saved run, without re-running it
 ```
+
+Each review records its number of API calls, API latency, tokens and cost, and the summary table includes them.
 
 | Component | Metrics |
 |---|---|
@@ -141,7 +160,23 @@ python -m evaluation.run_experiments --runs 5     # writes results/experiments.{
 | Report | Citation accuracy, completeness, groundedness (judged by a Decisions API predicate, so a model judges it) |
 | Consistency | Label flip rate and level standard deviation across repeated runs |
 
-**Sample size caveat.** One contract yields 5 Choice labels and 1 Score label, so single-contract numbers are illustrative only. For meaningful metrics, prepare more contracts and evaluate all of them:
+### Results on the LIMEENERGYCO contract
+
+Live run, 10 November 2026: 5 reviews per architecture, `--no-judge`, with groundedness added afterwards using `--judge-saved` (full output in `results/experiments.json`).
+
+| | 1 · RAG + Responses | 2 · RAG + Choice + Responses | 3 · RAG + Choice + Score + Responses |
+|---|---|---|---|
+| API calls per review | 1 | 2 | 3 |
+| API latency per review | 4.4 s | 4.6 s | 5.3 s |
+| Cost per review | $0.0067 | $0.0076 | $0.0084 |
+| Clause answers matching CUAD (25) | 21 (84%) | 25 (100%) | 25 (100%) |
+| Coverage level matching CUAD | 1 of 5 runs | 5 of 5 | 5 of 5 |
+| Groundedness (model-judged) | 0.93 | 0.96 | 0.99 |
+| Label flip rate across runs | 0.04 | 0 | 0 |
+
+Retrieval is shared by all three: Recall@1, Recall@5 and MRR are 1.00, and Precision@5 is 0.27. Architecture 1's errors were all the same one: in 4 of 5 runs it labelled Termination for Convenience as present, misreading §4.4, which describes what happens *if* the company terminates without cause rather than granting that right.
+
+**Sample size caveat.** One contract yields only 5 Choice labels and 1 Score label per review, so single-contract numbers are illustrative only. For meaningful metrics, prepare more contracts and evaluate all of them:
 
 ```bash
 python scripts/prepare_data.py --archive /tmp/CUAD_v1.zip --sample 25 --seed 42
